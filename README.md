@@ -1,6 +1,30 @@
-# FinalGrade.io 26.4.30
+# FinalGrade.io 27.0
 
-September 2026 latest update. Open `index.html` in a browser, or serve this repository as a static site. The app remains self-contained in one HTML file with the classic student portal.
+Open `index.html` in a browser, or serve this repository as a static site. The app is self-contained in one HTML file.
+
+## Import and export assignments
+
+In **Teacher View → Import / Export Assignments**, choose a category and a format. Paste data or open a file, select **Review import**, then confirm to append the assignments. Select **Save** in Teacher View to publish your changes. In **Export**, copy or download the current assignments in the selected category.
+
+```text
+Assignment Name | Due Date | Total Pts | Multiplier
+Chapter 1 quiz | 2027-01-15 | 20 | 1
+"Lab | Part 2" | 2027-01-22 | 30 | 1.5
+Reading notes | | | 0
+```
+
+The text header is optional. Keep all four columns, including empty ones. Wrap names containing a pipe in double quotes and double any quotes inside a quoted name.
+
+```json
+[
+  { "name": "Chapter 1 quiz", "dueDate": "2027-01-15", "totalPts": 20, "multiplier": 1 },
+  { "name": "Reading notes", "dueDate": "", "totalPts": null, "multiplier": 0 }
+]
+```
+
+Use `YYYY-MM-DD` for due dates. JSON requires a name and allows the other fields to be omitted. Blank total points stay blank and an explicit zero stays zero. The multiplier defaults to 1. Transfers contain assignment setup only. Scores, flags, comments, and gradebook settings stay in the gradebook.
+
+## Gradebook behavior
 
 - Category and assignment managers include search, clearer actions, and selection counts.
 - Settings, Help, and Quick Actions use anchored overlay menus with keyboard navigation.
@@ -13,7 +37,7 @@ September 2026 latest update. Open `index.html` in a browser, or serve this repo
 
 ## Regression checks
 
-With Playwright installed and Chromium available, run `node tests/regression.cjs`. The test serves the HTML locally and uses an isolated browser context. It covers flag restoration after reload, Dropped locks, neutral statuses, pending-save visibility, duplicate category names in bulk deletion, student scores, settings, and mobile menus.
+With Playwright installed and Chromium available, run `node tests/regression.cjs`. The suite covers assignment transfers, grade flag and save behavior, bulk deletion, Student View, settings, and mobile layout.
 
 ## Previous documentation
 
@@ -22,7 +46,7 @@ With Playwright installed and Chromium available, run `node tests/regression.cjs
 > **A powerful, modern grade calculation and progress-report tool for
 > teachers and students**
 
-[![Version](https://img.shields.io/badge/Version-26.4.10-blue.svg)](UPDATES.md)
+[![Version](https://img.shields.io/badge/Version-27.0-blue.svg)](UPDATES.md)
 [![License](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE.md)
 [![Status](https://img.shields.io/badge/Status-Active-success.svg)](STATUS.md)
 
@@ -47,7 +71,7 @@ With Playwright installed and Chromium available, run `node tests/regression.cjs
 
 ## 🎯 Overview
 
-**FinalGrade.io 26.4.10** is a browser-based grade calculator and
+**FinalGrade.io** is a browser-based grade calculator and
 gradebook interface designed for teachers and students.
 
 The 26.x generation expands FinalGrade.io beyond basic grade calculation
@@ -62,7 +86,7 @@ server required for normal gradebook operation.
 
 ### Key Highlights
 
--   🔥 **Current Release: 26.4.10**
+-   🔥 **Current Release: 27.0**
 -   📊 **Progress Reports** --- 4.5, 9, 13.5, and 18 Week Progress plus
     Final Avg.
 -   👨‍🏫 **Teacher Workspace** --- Categories, assignments, weights,
@@ -519,7 +543,7 @@ running under a different origin/location.
 
 ### 2026 --- 26.x
 
-#### v26.4.10 --- September 2026 --- Current
+#### v26.4.10 --- September 2026
 
 -   Manual gradebook publishing with **Save Changes**
 -   Student View remains on the previous published gradebook until save
@@ -703,8 +727,9 @@ and development updates.
 
 ## Current Release
 
-**FinalGrade.io 26.4.10 --- September 2026**
+**FinalGrade.io 27.0 — December 2026**
 
+-   Pipe-delimited text and JSON assignment transfers
 -   Manual gradebook publishing
 -   Progress-period assignment management
 -   Modern Teacher and Student Views
@@ -716,7 +741,7 @@ and development updates.
 
 ------------------------------------------------------------------------
 
-*Last Updated: September 2026*\
+*Last Updated: December 2026*\
 *Maintained by: FinalGrade.io Team*\
-*Current Version: 26.4.10*\
-*Repository: https://github.com/t4studios/FinalGrade.io/tree/main*
+*Current Version: 27.0*\
+*Repository: https://github.com/MiniDiamondDEV/FinalGrade.io*

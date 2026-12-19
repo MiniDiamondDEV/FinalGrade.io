@@ -1,4 +1,13 @@
-# 26.4.30 — September 2026 (Latest)
+# 27.0 — December 2026 (Latest)
+
+- Import assignments into a grade category from pasted pipe-delimited text or a JSON array. Files can be opened directly in the transfer dialog.
+- Review and validate the batch before adding assignments. Blank points and explicit zero values are preserved.
+- Copy or download the current assignment details for a category in either format.
+- Made the All Grade Assignments close control keyboard accessible and refreshed the welcome instructions.
+
+---
+
+# 26.4.30 — September 2026
 
 Reworked category, assignment, and removal managers; added organized settings navigation and accessible taskbar overlay menus. Save is hidden on the taskbar until changes are pending.
 
@@ -10,7 +19,7 @@ Fixed undefined variables in bulk assignment removal, ambiguous deletion with re
 
 # 📋 What's New - FinalGrade.io Update History
 
-**Last Updated**: March 2026
+**Last Updated**: December 2026
 
 ---
 
@@ -260,9 +269,9 @@ Have suggestions for future updates? We'd love to hear from you!
 
 ---
 
-**Current Version**: v26.0.0-beta  
-**Last Updated**: December 8, 2025 at 7:30 PM  
-**Next Planned Update**: January 2026
+**Current Version**: v27.0
+
+**Last Updated**: December 2026
 
 ---
 

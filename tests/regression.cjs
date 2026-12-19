@@ -26,7 +26,82 @@ await page.evaluate(()=>window.navigateToView('teacher'));
 await page.locator('#taskbarSettingsBtn').click();assert.equal(await page.locator('#taskbarSettingsMenu').isVisible(),true);await page.locator('#taskbarSettingsMenu [data-taskbar-action="settings"]').click();assert.equal(await page.locator('#settingsView').isVisible(),true);await page.getByRole('tab',{name:'Assignment Details'}).click();assert.equal(await page.locator('#studentAssignmentDisplaySettings').isVisible(),true);
 await page.evaluate(()=>window.navigateToView('teacher'));
 await page.locator('#bulkDeleteAssignmentsBtn').click();assert.equal(await page.locator('#removeAssignmentsBulkModal').isVisible(),true);await page.locator('.assignment-checkbox').last().check();await page.locator('#confirmDeleteAssignmentsBtn').click();assert.equal(await page.locator('#teacherView .assignment').count(),2);assert.equal(await page.locator('#teacherView .category').first().locator('.assignment').count(),2);
-await page.locator('#viewAllAssignmentsBtn').click();await page.keyboard.press('Escape');
-await page.setViewportSize({width:390,height:844});await page.locator('#taskbarSettingsBtn').click();const r=await page.locator('#taskbarSettingsMenu').boundingBox();assert(r.x>=0&&r.x+r.width<=390);
-assert.deepEqual(errors,[]);console.log('PASS score flags/save/reload, neutral flags, stale status, duplicate-name deletion, student score, settings, menus and mobile; no runtime errors');await browser.close();
+await page.locator('#viewAllAssignmentsBtn').click();
+const managerClose = page.getByRole('button', {name:'Close all grade assignments'});
+await managerClose.focus();
+await page.keyboard.press('Enter');
+await page.locator('#removeAssignmentsModal').waitFor({state:'hidden'});
+
+const launchTransfer = page.getByRole('button', {name:'Import / Export Assignments'});
+const transfer = page.getByRole('dialog', {name:'Import / Export Assignments'});
+const transferCategory = transfer.getByLabel('Category');
+const transferFormat = transfer.getByLabel('Format');
+const transferData = transfer.locator('textarea');
+const rows = page.locator('#teacherView .category');
+const assignmentData = (categoryIndex, assignmentIndex) => rows.nth(categoryIndex).locator('.assignment').nth(assignmentIndex).evaluate(row => ({
+  name: row.querySelector('.assn-name-input').value,
+  dueDate: row.querySelector('.due-date-input').value,
+  totalPts: row.querySelector('.total-pts-input').value,
+  multiplier: row.querySelector('.multiplier-pts-input').value,
+  score: row.querySelector('.graded-pts-input').value
+}));
+await launchTransfer.click();
+assert.deepEqual(await transferCategory.locator('option').allTextContents(), ['Practice (category 1)', 'Practice (category 2)']);
+await transferCategory.selectOption('1');
+await transferData.fill('Valid | | 20 | 1\nBad date | 2027-02-29 | 20 | 1');
+await transfer.getByRole('button', {name:'Review import'}).click();
+assert.match(await transfer.getByRole('status').textContent(), /Line 2.*valid due date/);
+assert.equal(await rows.nth(1).locator('.assignment').count(), 0);
+const pipe = 'Assignment Name | Due Date | Total Pts | Multiplier\n"Lab | Part ""2""" | 2027-02-28 | 0 | 0\nReading | | | ';
+await transferData.fill(pipe);
+await transfer.getByRole('button', {name:'Review import'}).click();
+assert.equal(await transfer.getByRole('list', {name:'Import preview'}).locator('li').count(), 2);
+assert.equal(await rows.nth(1).locator('.assignment').count(), 0);
+await transfer.getByRole('button', {name:'Import 2 assignments'}).click();
+await transfer.waitFor({state:'hidden'});
+assert.deepEqual(await assignmentData(1, 0), {name:'Lab | Part "2"',dueDate:'2027-02-28',totalPts:'0',multiplier:'0',score:''});
+assert.deepEqual(await assignmentData(1, 1), {name:'Reading',dueDate:'',totalPts:'',multiplier:'1',score:''});
+assert.equal(await rows.first().locator('.assignment').count(), 2);
+assert.equal(await page.locator('#taskbarSaveBtn').isVisible(), true);
+
+await launchTransfer.click();
+await transferCategory.selectOption('1');
+await transfer.getByText('Export', {exact:true}).click();
+assert.equal(await transferData.inputValue(), 'Assignment Name | Due Date | Total Pts | Multiplier\n"Lab | Part ""2""" | 2027-02-28 | 0 | 0\nReading |  |  | 1\n');
+await transferFormat.selectOption('json');
+const exportedJSON = await transferData.inputValue();
+assert.deepEqual(JSON.parse(exportedJSON), [
+  {name:'Lab | Part "2"',dueDate:'2027-02-28',totalPts:0,multiplier:0},
+  {name:'Reading',dueDate:'',totalPts:null,multiplier:1}
+]);
+const downloaded = page.waitForEvent('download');
+await transfer.getByRole('button', {name:'Download'}).click();
+const exportFile = await downloaded;
+assert.equal(exportFile.suggestedFilename(), 'assignments.json');
+assert.equal(require('node:fs').readFileSync(await exportFile.path(), 'utf8'), exportedJSON);
+await transfer.getByText('Import', {exact:true}).click();
+await transfer.getByLabel('Open assignment file').setInputFiles({
+  name:'assignments.json',mimeType:'application/json',buffer:Buffer.from(exportedJSON)
+});
+await transfer.getByRole('status').filter({hasText:'File loaded'}).waitFor();
+await transferCategory.selectOption('0');
+await transfer.getByRole('button', {name:'Review import'}).click();
+await transfer.getByRole('button', {name:'Import 2 assignments'}).click();
+await transfer.waitFor({state:'hidden'});
+assert.deepEqual(await assignmentData(0, 2), await assignmentData(1, 0));
+assert.deepEqual(await assignmentData(0, 3), await assignmentData(1, 1));
+await page.evaluate(()=>window.manualSaveGradebook());
+await page.reload();await page.waitForTimeout(3800);await page.evaluate(()=>window.navigateToView('teacher'));
+assert.deepEqual(await assignmentData(0, 2), {name:'Lab | Part "2"',dueDate:'2027-02-28',totalPts:'0',multiplier:'0',score:''});
+assert.deepEqual(await assignmentData(0, 3), {name:'Reading',dueDate:'',totalPts:'',multiplier:'1',score:''});
+
+await page.setViewportSize({width:390,height:844});
+await launchTransfer.click();
+const transferBounds = await transfer.boundingBox();
+assert(transferBounds.x >= 0 && transferBounds.x + transferBounds.width <= 390);
+await page.keyboard.press('Escape');
+await transfer.waitFor({state:'hidden'});
+assert.equal(await launchTransfer.evaluate(element => element === document.activeElement), true);
+await page.locator('#taskbarSettingsBtn').click();const r=await page.locator('#taskbarSettingsMenu').boundingBox();assert(r.x>=0&&r.x+r.width<=390);
+assert.deepEqual(errors,[]);console.log('PASS assignment transfers, score flags/save/reload, duplicate-name deletion, student scores, settings, menus and mobile; no runtime errors');await browser.close();
 })().catch(e=>{console.error(e);process.exit(1)});

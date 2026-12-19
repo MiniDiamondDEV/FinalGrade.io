@@ -35,21 +35,9 @@ All systems are functioning normally. No known issues affecting users.
 
 ### Version Information
 
-- **Current Version**: v26.0.0-beta
-- **Release Date**: December 2025
-- **Status**: **BETA** (Stable, but in testing phase)
-- **Last Updated**: December 8, 2025
-
-### Version Details
-
-```
-╔═══════════════════════════════════════╗
-║  FinalGrade.io v26.0.0-beta          ║
-║  Status: ACTIVE & STABLE             ║
-║  Released: December 2025             ║
-║  Last Updated: Dec 8, 2025 @ 7:30 PM ║
-╚═══════════════════════════════════════╝
-```
+- **Current Version**: v27.0
+- **Release Date**: December 2026
+- **Release Notes**: [27.0 in the update history](UPDATES.md#270--december-2026-latest)
 
 ---
 
